@@ -6,3 +6,4 @@ secrets.yaml
 .DS_Store
 .venv
 .selected_suffix
+firmware-captures/

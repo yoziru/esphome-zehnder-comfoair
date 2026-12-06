@@ -1,0 +1,98 @@
+# Temporary diagnostic image, not the normal ventilation-control package.
+# Keep your real board/network/API/OTA settings. Confirm both node IDs first.
+substitutions:
+  can_tx_pin: GPIO0
+  can_rx_pin: GPIO1
+  ventilation_node: "1"  # Example, not discovery or a universal node assignment.
+  reserved_reader_node: "60"  # Must be an unused/reserved ID on YOUR bus.
+
+esphome:
+  name: comfoair-firmware-reader
+  friendly_name: Temporary ComfoAir firmware reader
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+logger:
+  level: INFO
+  baud_rate: 0  # Avoid blocking UART output while exporting data through the API.
+  tx_buffer_size: 1024
+  logs:
+    canbus: WARN
+
+# Temporary diagnostic image: finish boot confirmation before streaming and
+# avoid periodic flash writes that can interrupt CAN receive handling.
+safe_mode:
+  boot_is_good_after: 10s
+
+preferences:
+  flash_write_interval: never
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+external_components:
+  - source:
+      type: local
+      path: ../components
+    components: [zehnder_firmware_readout]
+
+canbus:
+  - platform: esp32_can
+    id: reader_bus
+    tx_pin: ${can_tx_pin}
+    rx_pin: ${can_rx_pin}
+    can_id: 0
+    bit_rate: 50kbps
+    rx_queue_len: 256
+    max_frames_per_loop: 128
+
+zehnder_firmware_readout:
+  id: firmware_reader
+  canbus_id: reader_bus
+  target_node: ${ventilation_node}
+  source_node: ${reserved_reader_node}
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+  actions:
+    - action: firmware_readout_status
+      then:
+        - lambda: id(firmware_reader).status();
+    - action: firmware_readout_preflight
+      then:
+        - lambda: id(firmware_reader).preflight();
+    - action: firmware_readout_arm
+      then:
+        - lambda: id(firmware_reader).arm();
+    - action: firmware_readout_enter
+      then:
+        - lambda: id(firmware_reader).enter_bootloader();
+    - action: firmware_readout_prepare
+      then:
+        - lambda: id(firmware_reader).prepare_read();
+    - action: firmware_readout_start
+      then:
+        - lambda: id(firmware_reader).start_read();
+    - action: firmware_readout_export
+      variables:
+        window: int
+        part: int
+      then:
+        - lambda: id(firmware_reader).export_chunk(window, part);
+    - action: firmware_readout_advance
+      variables:
+        window: int
+      then:
+        - lambda: id(firmware_reader).advance(window);
+    - action: firmware_readout_cancel
+      then:
+        - lambda: id(firmware_reader).cancel();
