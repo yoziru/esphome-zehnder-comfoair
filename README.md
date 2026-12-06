@@ -8,6 +8,14 @@ This project lets you use an ESP32 device with a CAN interface to interact with 
 It exposes all known information and airflow control through the [ESPHome native API](https://esphome.io/components/api.html), and allows you to integrate the unit in Home Assistant as depicted below:
 ![Home Assistant screenshot](./docs/ha_screen.png)
 
+## Firmware readout (diagnostic)
+
+Advanced read-only diagnostic tooling can read the ventilation application block
+through an ESP32 CAN bridge. The reference application-block capture is complete
+and CRC/SHA-256 verified. It is not a full-chip backup or a flashing tool. See
+[Firmware readout](docs/firmware-readout.md) for scope, safety and the
+temporary-image procedure.
+
 ## Hardware
 See specific guides for each device:
 - [Olimex ESP32-EVB](docs/esp32-evb.md)
