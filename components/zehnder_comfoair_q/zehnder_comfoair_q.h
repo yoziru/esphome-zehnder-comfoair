@@ -57,6 +57,8 @@ namespace zehnder_comfoair_q
         void set_request_delay(uint32_t request_delay) { request_delay_ = request_delay; }
         void set_local_node_id(uint8_t local_node_id) { local_node_id_ = local_node_id; }
 
+        void set_unit_node_id(uint8_t unit_node_id) { unit_node_id_ = unit_node_id; }
+
         void request_all_pdos();
         void request_pdo(uint16_t pdo_id);
 
@@ -206,8 +208,9 @@ namespace zehnder_comfoair_q
         void request_next_pdo_();
 
         uint8_t local_node_id_ = 0x2a;
+        uint8_t unit_node_id_ = 0x01;
 
-        // Builds the CAN id of a command frame sent from this node to the ComfoAir Q unit (node 0x01).
+        // Builds the CAN id of a command frame sent from this node to the ComfoAir Q unit.
         uint32_t get_command_can_id_(bool is_multi_message_command, uint8_t sequence_number);
         uint8_t get_command_next_sequence_number_();
         uint8_t command_sequence_number_ = 0;
