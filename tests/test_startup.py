@@ -24,8 +24,9 @@ def run(climate):
     bus = yaml.safe_load((ROOT / "packages/canbus.yml").read_text())["canbus"][0]
     bus.update(platform="test_canbus", id="test_bus")
     del bus["tx_pin"], bus["rx_pin"]
+    unit_node = 1 if climate else 22  # one run keeps the default, one overrides it
     actions = [
-        {"lambda": (ROOT / "tests/startup_checks.cpp").read_text()},
+        {"lambda": f"const uint32_t unit_node = {unit_node};\n" + (ROOT / "tests/startup_checks.cpp").read_text()},
         {"delay": "1500ms"},
         {"lambda": '''
             esphome::test_canbus::check(id(test_bus).sent.empty(),
@@ -146,6 +147,8 @@ def run(climate):
                   "-D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_DEBUG"]
                  if sys.platform == "darwin" else ["-D_GLIBCXX_DEBUG"])
         config["esphome"].setdefault("platformio_options", {}).setdefault("build_flags", []).extend(flags)
+    if unit_node != 1:
+        config["zehnder_comfoair_q"]["unit_node_id"] = unit_node
     BUILD.mkdir(parents=True, exist_ok=True)
     path = BUILD / f"{name}.yaml"
     includes = "packages:\n" + "".join(

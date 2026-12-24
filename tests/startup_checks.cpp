@@ -21,7 +21,7 @@ for (size_t length : {8u, 9u, 14u, 15u, 4u}) {
     check(frame.use_extended_id && !frame.remote_transmission_request,
           "commands use extended data frames, not RTR");
     check(frame.can_id == bus.sent.front().can_id && (frame.can_id & 0x3f) == 0x2a &&
-          ((frame.can_id >> 6) & 0x3f) == 1 && ((frame.can_id >> 14) & 1) == fragmented,
+          ((frame.can_id >> 6) & 0x3f) == unit_node && ((frame.can_id >> 14) & 1) == fragmented,
           "command fragments share destination, local node, sequence and fragmentation flag");
     if (fragmented)
       check(frame.data[0] == (i | (i + 1 == bus.sent.size() ? 0x80 : 0)),
