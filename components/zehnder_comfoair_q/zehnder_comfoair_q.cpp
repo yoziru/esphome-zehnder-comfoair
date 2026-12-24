@@ -118,7 +118,7 @@ namespace zehnder_comfoair_q
                sequence_number << 17 |
                1 << 16 | // is_request
                (is_multi_message_command ? 1 : 0) << 14 |
-               0x01 << 6 | // destination node: the ComfoAir Q unit
+               this->unit_node_id_ << 6 | // destination node: the ComfoAir Q unit
                this->local_node_id_;
     }
 

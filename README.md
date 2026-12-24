@@ -148,6 +148,16 @@ make upload
 
 Now when you go to the Home Assistant “Integrations” screen (under “Configuration” panel), you should see the ESPHome device show up in the discovered section (although this can take up to 5 minutes). Alternatively, you can manually add the device by clicking “CONFIGURE” on the ESPHome integration and entering “<NODE_NAME>.local” as the host.
 
+#### Sensors work but commands do nothing
+
+Commands go to CAN node 1. If your unit uses another node (the `Node:` number in the `comfoair_dump` lines of a `DEBUG` log, for the PDOs that carry your sensor values), add this to your configuration:
+
+```yaml
+zehnder_comfoair_q:
+  id: comfoair
+  unit_node_id: 22  # your unit's node
+```
+
 ![Comfoair Q Home Assistant](docs/homeassistant.png?raw=true "Comfoair Q Home Assistant")
 
 Optional: for the ventilation card with the arrows, see [`docs/home-assistant/example-picture-elements-card.yaml`](docs/home-assistant/example-picture-elements-card.yaml)
