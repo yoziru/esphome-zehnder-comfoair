@@ -3,6 +3,9 @@
 #include <esphome.h>
 #include "airflow_constraints.h"
 #include <cmath>
+#include <cstdlib>
+#include <ctime>
+#include <map>
 
 using namespace esphome; // needed for ESP_LOGx to work
 using namespace esphome::canbus;
@@ -156,8 +159,10 @@ namespace zehnder_comfoair_q
             return can_id >> 14;
         }
 
-        static void publish_duration_state(sensor::Sensor *raw, text_sensor::TextSensor *formatted,
-                                           const std::vector<uint8_t> &message)
+        // publishes the time of the next change as a timestamp, only when it actually moves
+        // so the countdown does not spam home assistant with a new value on every poll
+        void publish_duration_state(sensor::Sensor *raw, text_sensor::TextSensor *timestamp,
+                                    const std::vector<uint8_t> &message)
         {
             if (message.size() != 4)
                 return;
@@ -165,7 +170,33 @@ namespace zehnder_comfoair_q
             for (size_t i = 0; i < 4; i++)
                 seconds |= uint32_t(message[i]) << (8 * i);
             raw->publish_state(seconds);
-            formatted->publish_state(seconds_to_human_readable(seconds));
+
+            auto &last_target = duration_targets_[timestamp];
+            if (seconds == 0xffffffff) // no change scheduled
+            {
+                if (last_target != 0 || !timestamp->has_state())
+                    timestamp->publish_state("");
+                last_target = 0;
+                return;
+            }
+            int64_t now = ::time(nullptr);
+            if (now < 1577836800) // clock not synced yet (before 2020), needs a time component
+                return;
+            int64_t target = now + seconds;
+            if (last_target != 0 && std::llabs(target - last_target) <= DURATION_JITTER_SECS)
+                return;
+            last_target = target;
+            timestamp->publish_state(epoch_to_iso8601(target));
+        }
+
+        static std::string epoch_to_iso8601(int64_t epoch)
+        {
+            time_t t = epoch;
+            struct tm tm_utc;
+            gmtime_r(&t, &tm_utc);
+            char buffer[32];
+            strftime(buffer, sizeof(buffer), "%Y-%m-%dT%H:%M:%S+00:00", &tm_utc);
+            return buffer;
         }
 
         static std::string seconds_to_human_readable(int64_t seconds)
@@ -206,6 +237,10 @@ namespace zehnder_comfoair_q
         void request_next_pdo_();
 
         uint8_t local_node_id_ = 0x2a;
+
+        // last published target per next change sensor, small moves are just countdown jitter
+        static constexpr int64_t DURATION_JITTER_SECS = 10;
+        std::map<text_sensor::TextSensor *, int64_t> duration_targets_{};
 
         // Builds the CAN id of a command frame sent from this node to the ComfoAir Q unit (node 0x01).
         uint32_t get_command_can_id_(bool is_multi_message_command, uint8_t sequence_number);

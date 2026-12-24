@@ -56,14 +56,38 @@ for (const auto &payload : std::vector<std::vector<uint8_t>>{{}, {1, 2, 3}, {1, 
 }
 check(bus.sent.empty(), "numeric PDO decoding never sends control commands");
 
+// next change PDOs become the time of the change, the second can tick over while the frame is handled
+auto change_at = [](const std::string &state, int64_t seconds) {
+  const int64_t now = ::time(nullptr);
+  for (int64_t at : {now + seconds, now + seconds - 1})
+    if (state == zehnder_comfoair_q::ZehnderComfoAirQ::epoch_to_iso8601(at))
+      return true;
+  return false;
+};
+check(zehnder_comfoair_q::ZehnderComfoAirQ::epoch_to_iso8601(0) == "1970-01-01T00:00:00+00:00",
+      "timestamps are iso 8601 in utc");
 bus.receive(81, std::vector<uint8_t>{0x00, 0x00, 0x00, 0x80});
-check(id(next_fan_change_in).state == "24855d3h14m8s", "UINT32 duration above INT32_MAX is not a no-change sentinel");
+check(change_at(id(next_fan_change_in).state, 0x80000000LL), "UINT32 duration above INT32_MAX is not a no-change sentinel");
 bus.receive(82, std::vector<uint8_t>{0xfe, 0xff, 0xff, 0xff});
-check(id(next_bypass_change_in).state == "49710d6h28m14s", "UINT32 duration adjacent to sentinel remains exact");
+check(change_at(id(next_bypass_change_in).state, 0xfffffffeLL), "UINT32 duration adjacent to sentinel remains exact");
+const auto bypass_change = id(next_bypass_change_in).state;
 bus.receive(81, std::vector<uint8_t>{0xff, 0xff, 0xff, 0xff});
-check(id(next_fan_change_in).state == "n/a", "all-ones duration sentinel means no scheduled change");
+check(id(next_fan_change_in).state.empty(), "all-ones duration sentinel means no scheduled change");
 bus.receive(82, std::vector<uint8_t>{1, 2, 3});
-check(id(next_bypass_change_in).state == "49710d6h28m14s", "malformed duration does not replace real state");
+check(id(next_bypass_change_in).state == bypass_change, "malformed duration does not replace real state");
+
+static int fan_change_publishes = 0; // static, the callback outlives this lambda
+id(next_fan_change_in).add_on_state_callback([](const std::string &) { fan_change_publishes++; });
+bus.receive(81, std::vector<uint8_t>{0x10, 0x0e, 0x00, 0x00}); // 3600 s
+check(fan_change_publishes == 1 && change_at(id(next_fan_change_in).state, 3600), "a new countdown publishes its end time");
+bus.receive(81, std::vector<uint8_t>{0x0e, 0x0e, 0x00, 0x00}); // 3598 s, same end time give or take polling
+bus.receive(81, std::vector<uint8_t>{0x08, 0x0e, 0x00, 0x00}); // 3592 s
+check(fan_change_publishes == 1, "a running countdown is not published again on every poll");
+bus.receive(81, std::vector<uint8_t>{0x08, 0x07, 0x00, 0x00}); // 1800 s
+check(fan_change_publishes == 2 && change_at(id(next_fan_change_in).state, 1800), "a changed timer publishes the new end time");
+bus.receive(81, std::vector<uint8_t>{0xff, 0xff, 0xff, 0xff});
+bus.receive(81, std::vector<uint8_t>{0xff, 0xff, 0xff, 0xff});
+check(fan_change_publishes == 3 && id(next_fan_change_in).state.empty(), "an ended timer clears the timestamp once");
 check(bus.sent.empty(), "duration PDO feedback is read-only");
 
 for (const auto &entry : std::vector<std::pair<std::vector<uint8_t>, float>>{
@@ -186,7 +210,7 @@ check(id(operating_mode).state == "Manual (permanent)" && bus.sent.size() == 2 &
 bus.receive(65, 3);
 bus.receive(49, 1);
 bus.receive(81, std::vector<uint8_t>{0xff, 0xff, 0xff, 0xff});
-check(id(operating_mode).state == "Manual (permanent)" && id(next_fan_change_in).state == "n/a",
+check(id(operating_mode).state == "Manual (permanent)" && id(next_fan_change_in).state.empty(),
       "PDO 49 = 1 with manual mode active and no countdown stays permanent");
 bus.receive(56, 255);
 check(id(operating_mode).state == "Manual (limited)", "PDO 49 = 1 without manual mode is limited manual");
@@ -213,6 +237,8 @@ level_call.set_option("High");
 level_call.perform();
 check(bus.sent.size() == 2 && bus.sent[0].data[3] == 0x01 &&
       bus.sent[1].data[6] == 3, "user fan selection sends the High timer command");
+check(bus.sent[1].data[2] == 0xff && bus.sent[1].data[3] == 0xff && bus.sent[1].data[4] == 0xff &&
+      bus.sent[1].data[5] == 0xff, "a selected fan level is permanent, not the preset timer that runs out");
 
 bus.sent.clear();
 id(auto_ventilation).turn_off();

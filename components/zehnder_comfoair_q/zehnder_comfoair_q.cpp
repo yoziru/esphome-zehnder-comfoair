@@ -51,7 +51,9 @@ namespace zehnder_comfoair_q
 
     void ZehnderComfoAirQ::set_level(uint8_t level)
     {
-        send_command_set_timer(true, 0x01, 0x01, level);
+        // permanent timer, with the preset duration the unit falls back to its schedule
+        // after a while and the fan turns itself on again
+        send_command_set_timer(true, 0x01, 0x01, level, 0xffffffff);
     }
 
     void ZehnderComfoAirQ::set_level_float(float state)

@@ -121,12 +121,14 @@ text_sensor:
         - lambda: id(temperature_profile_select).publish_state(x);
 
   - platform: template
-    id: next_fan_change_in # PDO 81 (raw)
+    id: next_fan_change_in # PDO 81 (raw), needs a time component for the timestamp
     name: "Next Fan Change In"
+    device_class: timestamp
 
   - platform: template
-    id: next_bypass_change_in # PDO 82 (raw)
+    id: next_bypass_change_in # PDO 82 (raw), needs a time component for the timestamp
     name: "Next Bypass Change In"
+    device_class: timestamp
 
   - platform: template
     id: ventilation_mode # PDO 225
