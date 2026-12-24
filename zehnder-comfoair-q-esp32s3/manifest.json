@@ -2,15 +2,15 @@
   "chipFamily": "ESP32-S3",
   "ota": {
     "path": "zehnder-comfoair-q-esp32s3.ota.bin",
-    "md5": "51392d00a63c17e47db5f5b01a4591de",
-    "sha256": "dfa85c9fa8fe821ee161d890274e0b9fc4684de4114e6b433c2555ba5f62f061"
+    "md5": "55cf68262ad032349b7b835c45de55d2",
+    "sha256": "85fec4dbf499dd385cf44d80f9ebfad96ed8278d6b4d80dda8fdb826db06a407"
   },
   "parts": [
     {
       "path": "zehnder-comfoair-q-esp32s3.factory.bin",
       "offset": 0,
-      "md5": "127f857fa4c038b6013ae5e9041ed79f",
-      "sha256": "af4535e93025e40245fbf2b80877d511064464be853731ceca59c8ee600e99b5"
+      "md5": "07bfae3a5951eba1ccbc27048f9ff999",
+      "sha256": "f07c424a537356bbe756b83c0171ee2b381593fe43cbb3ed55593eb0f85e875d"
     }
   ]
 }
