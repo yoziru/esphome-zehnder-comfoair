@@ -139,14 +139,12 @@ def run(climate):
         "zehnder_comfoair_q": {"id": "comfoair", "canbus_id": "test_bus", "request_ids": [65, 67], "request_interval": "never"},
     }
     if os.environ.get("ESPHOME_TEST_SANITIZE") == "1":
-        config["esphome"]["platformio_options"] = {
-            "build_flags": ["-fsanitize=address,undefined", "-fno-omit-frame-pointer"]
-        }
+        config["esphome"]["build_flags"] = ["-fsanitize=address,undefined", "-fno-omit-frame-pointer"]
     if os.environ.get("ESPHOME_TEST_BOUNDS") == "1":
         flags = (["-D_LIBCPP_ABI_BOUNDED_ITERATORS_IN_VECTOR=1",
                   "-D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_DEBUG"]
                  if sys.platform == "darwin" else ["-D_GLIBCXX_DEBUG"])
-        config["esphome"].setdefault("platformio_options", {}).setdefault("build_flags", []).extend(flags)
+        config["esphome"].setdefault("build_flags", []).extend(flags)
     if unit_node != 1:
         config["zehnder_comfoair_q"]["unit_node_id"] = unit_node
     BUILD.mkdir(parents=True, exist_ok=True)
