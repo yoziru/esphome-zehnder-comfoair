@@ -8,15 +8,15 @@
       "chipFamily": "ESP32",
       "ota": {
         "path": "zehnder-comfoair-q-esp32/zehnder-comfoair-q-esp32.ota.bin",
-        "md5": "2d450be8124e56896095da961a6bead3",
-        "sha256": "de08fea89f6482c0ca18a3845180adcd41a7a6a3e493ce88d4863a8e7a1e30e4"
+        "md5": "6ba8a19234cdf00029b698a8bd33f907",
+        "sha256": "b3cbfd20b44613ec3e58104a4be37109a197c6ccc624dc2ad556c65880a857f8"
       },
       "parts": [
         {
           "path": "zehnder-comfoair-q-esp32/zehnder-comfoair-q-esp32.factory.bin",
           "offset": 0,
-          "md5": "81f6d35f45de443d6d97f7b4c3e6c2f7",
-          "sha256": "fafbef086416f0bc98d5e78dc2f062c5387db62e573f9d0d9f5a766828591c8f"
+          "md5": "ca76e266a367be6ce9b54e5a9ea2873d",
+          "sha256": "ab437f14e653fd841553f9e6825a4a640d0e8e60e35f16001116fe8c6c350205"
         }
       ]
     },
@@ -24,15 +24,15 @@
       "chipFamily": "ESP32-C6",
       "ota": {
         "path": "zehnder-comfoair-q-esp32c6/zehnder-comfoair-q-esp32c6.ota.bin",
-        "md5": "0bbeaee6ae0b4336f6befb144369f25d",
-        "sha256": "819ae6d46cbefd3d3042d380d37a6f80dc0b1a872666b4cbe88d5012e2d66842"
+        "md5": "6ec9651557e355dcbc96ec2742e73b0b",
+        "sha256": "381b18abbcb20f1230a551022cdfc56404d7b2b478e4d1fc2f6f843990455110"
       },
       "parts": [
         {
           "path": "zehnder-comfoair-q-esp32c6/zehnder-comfoair-q-esp32c6.factory.bin",
           "offset": 0,
-          "md5": "411a15d2cd1a28362de6f601dd3c235b",
-          "sha256": "2fca139ae71673d4d2e24154d098db17c38e00c60bb38272f8d6a3ba5e80ee18"
+          "md5": "ee16539f976dac272323d89f386bf420",
+          "sha256": "54471a50efc34e83e40a5bf6e51dce38d5d79e360bdaac1f9904c4d933f61957"
         }
       ]
     },
@@ -40,15 +40,15 @@
       "chipFamily": "ESP32-S3",
       "ota": {
         "path": "zehnder-comfoair-q-esp32s3/zehnder-comfoair-q-esp32s3.ota.bin",
-        "md5": "d584fe9dc65249f5ae1de0db2e68a3ee",
-        "sha256": "219b991c6705c1c1c8699c072bfae4b88e5802820ab9835efb0b1802afafaac8"
+        "md5": "36298f44ae7cc0923a0e853ac569e61e",
+        "sha256": "ca658d792fc7945033360f09385494c08f5cb9dabd33a379a615c93283cf824a"
       },
       "parts": [
         {
           "path": "zehnder-comfoair-q-esp32s3/zehnder-comfoair-q-esp32s3.factory.bin",
           "offset": 0,
-          "md5": "62fbb080db4c5394801fc1f73c4d1699",
-          "sha256": "4122ddfaf3b16a5574a729fd0dd37db4cecdf73109dbfd1d8d34788983be2645"
+          "md5": "dcd8c3316656f1756e2a21de0e5abc1d",
+          "sha256": "74639a5ff1ebd4a279f049baef6cfa668d0c633df6be4a43eb121e8fe5234655"
         }
       ]
     }
