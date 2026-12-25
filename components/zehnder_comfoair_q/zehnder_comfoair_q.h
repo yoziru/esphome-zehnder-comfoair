@@ -20,6 +20,7 @@ namespace zehnder_comfoair_q
     // RMI units and ERROR unit commands (see PROTOCOL-RMI.md in aiocomfoconnect)
     static const uint8_t RMI_UNIT_ERROR = 0x03;
     static const uint8_t RMI_CMD_GET_ACTIVE_ERRORS = 0x80;
+    static const uint8_t RMI_CMD_RESET_ALL_ERRORS = 0x82;
 #endif // USE_ZEHNDER_ACTIVE_ERRORS
 
     enum VentilationLevel : uint8_t
@@ -90,6 +91,8 @@ namespace zehnder_comfoair_q
         // starts it 15 s after boot when polling is enabled).
         void start_active_errors_polling(uint32_t first_delay_ms);
         void stop_active_errors_polling() { this->cancel_timeout("active_errors_poll"); }
+        // Clears the unit's errors (RESETALLERRORS) and then re-reads them so Home Assistant sees the result.
+        void reset_all_errors();
 #endif // USE_ZEHNDER_ACTIVE_ERRORS
 
         void set_level(uint8_t level);
