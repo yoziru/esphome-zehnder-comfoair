@@ -34,21 +34,14 @@ If you run the [ESPHome add-on](https://esphome.io/guides/getting_started_hassio
 
 1. For a new, unflashed board, select **Create configuration** → **Create new project** and complete the name and Wi-Fi setup. For a board already running this project's firmware, use **Adopt** instead.
 2. Open the device's YAML editor. Keep the generated `esphome`, `api`, and `wifi` sections, but remove the generated `esp32:` section. The board package below supplies the correct target and framework settings.
-3. Add an `ota_password` secret to the `secrets.yaml` used by your ESPHome configuration. Use a unique, high-entropy password; it protects the device's OTA update endpoint.
-
-```yaml
-ota_password: "a-unique-high-entropy-password"
-```
-
-4. Add the version and OTA settings to the top-level `substitutions` section:
+3. Add the version to the top-level `substitutions` section:
 ```yaml
 substitutions:
   # Set this to main, a branch, a release tag, or a commit SHA.
   zehnder_comfoair_ref: main
-  ota_password: !secret ota_password
 ```
 
-5. Add the board package under the top-level `packages` section. It provides the matching `esp32:` target, custom components, and required current ESPHome OTA configuration (`ota: - platform: esphome`). Do not add separate `esp32:`, `external_components:`, or `ota:` sections. For an M5Stack AtomS3 Lite:
+4. Add the board package under the top-level `packages` section. It provides the matching `esp32:` target, custom components, and the OTA configuration (`ota: - platform: esphome` with `encryption:`), which encrypts updates with the `api:` encryption key from step 2. Do not add separate `esp32:`, `external_components:`, or `ota:` sections. For an M5Stack AtomS3 Lite:
 
 ```yaml
 packages:
@@ -58,13 +51,29 @@ packages:
     files: [zehnder-comfoair-q-m5stack-atoms3.dashboard.yml]
 ```
 
-6. Save and **Install**. Future firmware updates are applied from this same device card with **Update**.
+5. Save and **Install**. Future firmware updates are applied from this same device card with **Update**.
 
 Use `zehnder-comfoair-q-esp32-evb.dashboard.yml` for the Olimex ESP32-EVB, `zehnder-comfoair-q-m5stack-atom.dashboard.yml` for the Atom Lite, or `zehnder-comfoair-q-m5stack-nanoc6.dashboard.yml` for the NanoC6.
 
 **Wrong board?** If the upload reaches 100% but ends with `Finishing update failed`, the board file doesn't match your chip. Switch `files:` to the `.dashboard.yml` for your hardware and install again.
 
 Set `zehnder_comfoair_ref` once to test a branch, tag, or commit SHA. It selects both the YAML package and the custom C++ components. Local CLI builds need no override because they use the current checkout's `components/` directory.
+
+#### Upgrading a device set up with `ota_password`
+
+Earlier releases protected OTA updates with an `ota_password`. They are now encrypted with the device's `api:` encryption key instead, so the `ota_password` substitution and secret can be deleted.
+
+A device running firmware built with ESPHome 2026.9.0 or newer updates without changes. On older firmware the install stops with `An OTA encryption key is configured but the device did not offer encryption`. Add this block to the device YAML for one install, then remove it:
+
+```yaml
+ota:
+  - platform: esphome
+    password: !secret ota_password # the password the device was built with, if any
+    encryption:
+      allow_plaintext_upload: true
+```
+
+ESPHome 2027.3.0 drops the plaintext fallback that lets old firmware update without this block, so migrate before then.
 
 #### Different board
 
@@ -98,7 +107,6 @@ substitutions:
   name: zehnder-comfoair-q-a1b2c3
   friendly_name: Zehnder ComfoAir Q A1B2C3
   zehnder_comfoair_ref: main
-  ota_password: !secret ota_password
 
 packages:
   yoziru.esphome-zehnder-comfoair:
@@ -122,11 +130,9 @@ wifi:
     password: !secret wifi_hotspot_password
 ```
 
-Secret names are local to each user's dashboard. If yours differ, keep `ota_password` on the left and change only the name after `!secret`.
-
 ### CLI
 
-1. Copy `secrets.yaml.example` to `secrets.yaml` and fill in your Wi-Fi credentials. Generate your own `api_encryption_key` (e.g. `openssl rand -base64 32`) and set a unique `ota_password` — do not keep the example values.
+1. Copy `secrets.yaml.example` to `secrets.yaml` and fill in your Wi-Fi credentials. Generate your own `api_encryption_key` (e.g. `openssl rand -base64 32`) — do not keep the example value. It also encrypts OTA updates.
 
 2. Build the image with [ESPHome](https://esphome.io/guides/getting_started_command_line.html)
 
