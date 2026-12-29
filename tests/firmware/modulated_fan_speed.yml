@@ -6,5 +6,6 @@ external_components:
 
 packages:
   base: !include ../../packages/base.yml
+  network: !include ../../packages/wifi.yml
   board: !include ../../boards/m5stack-atoms3.yml
   diagnostic: !include ../../packages/modulated_fan_speed.yml

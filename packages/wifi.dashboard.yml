@@ -1,0 +1,19 @@
+# Wi-Fi networking for Device Builder builds.
+# Device Builder owns ssid/password; this package only ensures the fallback
+# AP exists so captive_portal has something to serve on (otherwise config
+# validation warns "no WiFi AP is configured"). Open hotspot named after
+# the device - set wifi.ap.password in the device YAML to secure it.
+captive_portal:
+
+wifi:
+  ap: {}
+
+sensor:
+  - platform: wifi_signal
+    name: "WiFi Signal"
+    icon: mdi:wifi
+
+text_sensor:
+  - platform: wifi_info
+    ip_address:
+      name: "IP Address"

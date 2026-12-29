@@ -2,6 +2,7 @@ external_components: !include packages/external_components.yml
 
 packages:
   base: !include packages/base.yml
+  network: !include packages/wifi.yml
   device_base: !include boards/esp32-evb.yml
 
 dashboard_import:
