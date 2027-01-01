@@ -21,6 +21,8 @@ The PoESP32 has no USB port. For the first flash, open the case and connect the 
 
 Use `zehnder-comfoair-q-m5stack-poesp32.dashboard.yml` in ESPHome Device Builder, or `BOARD=m5stack-poesp32` with the CLI. In Device Builder, do not add a `wifi:` section to the device YAML.
 
+This board is not part of the prebuilt firmware on the project website: it shares the ESP32 chip family with the M5Stack Atom Lite, and the combined installer manifest cannot tell the two apart. Build it yourself in Device Builder (Install → Manual download → Factory format) or with the CLI.
+
 ## How
 
 1. Connect the Dupont jumper cables to the Zehnder ventilation unit (see the [AtomS3 guide](m5stack-atoms3.md) for photos), leaving the 12V (red) wire unconnected.
