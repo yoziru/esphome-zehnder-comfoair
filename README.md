@@ -148,6 +148,10 @@ make upload
 
 Now when you go to the Home Assistant “Integrations” screen (under “Configuration” panel), you should see the ESPHome device show up in the discovered section (although this can take up to 5 minutes). Alternatively, you can manually add the device by clicking “CONFIGURE” on the ESPHome integration and entering “<NODE_NAME>.local” as the host.
 
+#### Active error reporting (optional)
+
+To see the unit's active errors and warnings in Home Assistant, add `packages/active_errors.yml` to your package's `files:` list (or `!include` it in a CLI build). It is off unless you include it. It gives the descriptions as text, the error IDs alone for automations, and an on/off problem sensor. It also adds a **Reset All Errors** button, which writes to the unit and only acts when pressed. See [`docs/active-errors.md`](docs/active-errors.md) for the entities, polling interval and language.
+
 #### Sensors work but commands do nothing
 
 Commands go to CAN node 1. If your unit uses another node (the `Node:` number in the `comfoair_dump` lines of a `DEBUG` log, for the PDOs that carry your sensor values), add this to your configuration:
