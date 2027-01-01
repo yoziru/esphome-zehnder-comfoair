@@ -1,0 +1,22 @@
+# M5Stack Unit PoESP32 (U138)
+# ESP32-WROOM-32U, 4MB flash, IP101G Ethernet PHY over RMII, PoE (802.3af).
+# No Wi-Fi antenna fitted: use with packages/ethernet.yml, not wifi.yml.
+# CAN: Mini CAN Unit (TJA1051T/3) on the HY2.0-4P (Grove) port.
+# Pins from the M5Stack PinMap and schematic:
+# https://docs.m5stack.com/en/unit/poesp32
+substitutions:
+  can_tx_pin: GPIO16 # Grove yellow -> Mini CAN "T"
+  can_rx_pin: GPIO17 # Grove white  -> Mini CAN "R"
+  board: esp32dev
+  variant: esp32
+  flash_size: 4MB
+
+ethernet:
+  type: IP101
+  mdc_pin: GPIO23
+  mdio_pin: GPIO18
+  clk:
+    pin: GPIO0 # REF_CLK_50M provided by the PHY
+    mode: CLK_EXT_IN
+  phy_addr: 1
+  power_pin: GPIO5 # PHY RESET_N

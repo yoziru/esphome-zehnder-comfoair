@@ -28,6 +28,7 @@ jobs:
           - zehnder-comfoair-q-m5stack-atom.yml
           - zehnder-comfoair-q-m5stack-atoms3.yml
           - zehnder-comfoair-q-m5stack-nanoc6.yml
+          - zehnder-comfoair-q-m5stack-poesp32.yml
           - tests/firmware/modulated_fan_speed.yml
           - tests/firmware/airflow_constraints.yml
           - tests/firmware/filter_lifetime.yml
@@ -61,3 +62,5 @@ jobs:
           .venv/bin/pip install -r requirements.txt
       - name: Validate dashboard config
         run: .venv/bin/esphome config tests/dashboard_config.yml
+      - name: Validate dashboard config (Ethernet board)
+        run: .venv/bin/esphome config tests/dashboard_config_poesp32.yml

@@ -1,3 +1,4 @@
 packages:
   dashboard: !include packages/dashboard.yml
+  network: !include packages/wifi.dashboard.yml
   device_base: !include boards/m5stack-atom.yml

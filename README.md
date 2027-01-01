@@ -3,6 +3,7 @@
 This project lets you use an ESP32 device with a CAN interface to interact with the Zehnder ComfoAir Q ventilation unit. Tested with:
 - [Olimex ESP32-EVB-EA-IND](docs/esp32-evb.md) using its internal CAN bus component + separate power supply
 - [M5Stack AtomS3 Lite](docs/m5stack-atoms3.md) with Mini CAN Unit (TJA1051T/3) feeding off the 12V supply of the ventilation unit
+- [M5Stack Unit PoESP32](docs/m5stack-poesp32.md) with Mini CAN Unit (TJA1051T/3), wired Ethernet + PoE
 
 
 It exposes all known information and airflow control through the [ESPHome native API](https://esphome.io/components/api.html), and allows you to integrate the unit in Home Assistant as depicted below:
@@ -12,6 +13,7 @@ It exposes all known information and airflow control through the [ESPHome native
 See specific guides for each device:
 - [Olimex ESP32-EVB](docs/esp32-evb.md)
 - [M5Stack AtomS3 Lite](docs/m5stack-atoms3.md)
+- [M5Stack Unit PoESP32](docs/m5stack-poesp32.md) (wired Ethernet + PoE)
 - Example ESP32 alternative (see [diagram](https://github.com/mat3u/comfoair-esp32/tree/hacomfoairmqtt-compatibility#connections-diagram))
 
 ## Boards
@@ -24,6 +26,7 @@ Pick the config for your hardware:
 | **M5Stack Atom Lite** | `zehnder-comfoair-q-m5stack-atom.dashboard.yml` | `BOARD=m5stack-atom` |
 | **M5Stack AtomS3 Lite** | `zehnder-comfoair-q-m5stack-atoms3.dashboard.yml` | `BOARD=m5stack-atoms3` |
 | **M5Stack NanoC6** | `zehnder-comfoair-q-m5stack-nanoc6.dashboard.yml` | `BOARD=m5stack-nanoc6` |
+| **M5Stack Unit PoESP32** (Ethernet) | `zehnder-comfoair-q-m5stack-poesp32.dashboard.yml` | `BOARD=m5stack-poesp32` |
 
 
 ## Installation
@@ -33,7 +36,7 @@ Pick the config for your hardware:
 If you run the [ESPHome add-on](https://esphome.io/guides/getting_started_hassio.html) in Home Assistant:
 
 1. For a new, unflashed board, select **Create configuration** → **Create new project** and complete the name and Wi-Fi setup. For a board already running this project's firmware, use **Adopt** instead.
-2. Open the device's YAML editor. Keep the generated `esphome`, `api`, and `wifi` sections, but remove the generated `esp32:` section. The board package below supplies the correct target and framework settings.
+2. Open the device's YAML editor. Keep the generated `esphome`, `api`, and `wifi` sections, but remove the generated `esp32:` section. The board package below supplies the correct target and framework settings. For an Ethernet board (PoESP32), also remove the generated `wifi:` section: the board package supplies the `ethernet:` configuration.
 3. Add an `ota_password` secret to the `secrets.yaml` used by your ESPHome configuration. Use a unique, high-entropy password; it protects the device's OTA update endpoint.
 
 ```yaml
@@ -68,7 +71,7 @@ Set `zehnder_comfoair_ref` once to test a branch, tag, or commit SHA. It selects
 
 #### Different board
 
-No pre-made file for your board? Use `files: [packages/dashboard.yml]` directly and supply the chip settings yourself: `board:`/`variant:`/`flash_size:` matching the physical chip (`flash_size` at most the actual flash), the `esp32:` framework block copied from the closest `boards/*.yml`, and `can_tx_pin`/`can_rx_pin` for your wiring. Add your own status LED/button if wanted. Everything else stays as in the adopted-device example below.
+No pre-made file for your board? Use `files: [packages/dashboard.yml, packages/wifi.dashboard.yml]` directly (or `packages/ethernet.yml` plus your own `ethernet:` block for a wired board) and supply the chip settings yourself: `board:`/`variant:`/`flash_size:` matching the physical chip (`flash_size` at most the actual flash), the `esp32:` framework block copied from the closest `boards/*.yml`, and `can_tx_pin`/`can_rx_pin` for your wiring. Add your own status LED/button if wanted. Everything else stays as in the adopted-device example below.
 
 ```yaml
 substitutions:
@@ -83,7 +86,7 @@ packages:
   yoziru.esphome-zehnder-comfoair:
     url: https://github.com/yoziru/esphome-zehnder-comfoair.git
     ref: ${zehnder_comfoair_ref}
-    files: [packages/dashboard.yml]
+    files: [packages/dashboard.yml, packages/wifi.dashboard.yml]
 
 esp32:
   framework:

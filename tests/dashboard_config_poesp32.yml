@@ -1,0 +1,19 @@
+# Mirrors the configuration materialized by ESPHome Device Builder for an adopted
+# Ethernet board (M5Stack Unit PoESP32). No wifi: section: the board package
+# supplies the ethernet: block.
+substitutions:
+  name: zehnder-comfoair-test-poesp32
+  friendly_name: Zehnder ComfoAir Test PoESP32
+  ota_password: !secret test_ota_password
+
+packages:
+  zehnder_comfoair_q: !include ../zehnder-comfoair-q-m5stack-poesp32.dashboard.yml
+
+esphome:
+  name: ${name}
+  name_add_mac_suffix: false
+  friendly_name: ${friendly_name}
+
+api:
+  encryption:
+    key: !secret test_api_encryption_key

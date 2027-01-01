@@ -1,0 +1,6 @@
+# Wired networking entities for Ethernet boards (CLI and Device Builder).
+# The ethernet: block itself (PHY type and pins) lives in the board file.
+text_sensor:
+  - platform: ethernet_info
+    ip_address:
+      name: "IP Address"
