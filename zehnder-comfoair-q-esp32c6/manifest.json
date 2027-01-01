@@ -2,15 +2,15 @@
   "chipFamily": "ESP32-C6",
   "ota": {
     "path": "zehnder-comfoair-q-esp32c6.ota.bin",
-    "md5": "93ac1b202cda750cd472660c042dfb51",
-    "sha256": "d6c3d8482c56b9d7ed34f57f9e46925e6f2bf229c4373bc013b92220594f2ce0"
+    "md5": "4edea848c16a731b3020ebebba97c832",
+    "sha256": "80854a1ee215708656918d91b6d83b8db9f31a1ace0aafa8427823370cef4898"
   },
   "parts": [
     {
       "path": "zehnder-comfoair-q-esp32c6.factory.bin",
       "offset": 0,
-      "md5": "d812ad34d3b46a43eae5045e946feb3e",
-      "sha256": "17d8e56dfb8e6878a398cb6693f0ac3392a2b662e645841c41483969d4ffdfb1"
+      "md5": "816098c9a8f01e1874c20550435848ca",
+      "sha256": "d206090136929cb3fa413f6bf4f692c977998a3f1ac58b52977aa9a2be9d63d8"
     }
   ]
 }
