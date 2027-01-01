@@ -1,5 +1,6 @@
 # Independently opt-in; the base package does not include this. Reads the unit's active errors
-# (RMI GETACTIVEERRORS) every error_poll_interval and exposes them to Home Assistant.
+# (RMI GETACTIVEERRORS) every error_poll_interval and exposes them to Home Assistant. Also adds a
+# Reset All Errors button (RMI RESETALLERRORS), which writes to the unit only when pressed.
 substitutions:
   comfoair_canbus_id: comfoair_canbus
 
