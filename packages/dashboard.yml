@@ -31,7 +31,8 @@ logger:
 
 ota:
   - platform: esphome
-    password: $ota_password
+    # A bare block reuses the api encryption key
+    encryption:
 
 # Same as CLI builds (base.yml): makes the Wi-Fi fallback AP usable.
 captive_portal:
